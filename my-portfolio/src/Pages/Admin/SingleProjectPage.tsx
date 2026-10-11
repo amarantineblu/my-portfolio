@@ -25,7 +25,8 @@ showOnFrontend:boolean;
 const SingleProjectPage: React.FC = () => {
 const { id } = useParams();
 const [showModal, setShowModal] = useState(false);
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [uploadError, setUploadError] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
 
 const [activeField, setActiveField] = useState<string | null>(null);
   const [project, setProject] = useState<Project | null>(null);
@@ -52,33 +53,64 @@ const [activeField, setActiveField] = useState<string | null>(null);
     await updateDoc(projectRef, { projectMedia: newMedia });
   }
 
-  const addNewImage = async (files: FileList, projectId: string, project: Project) => {
+  const addNewImage = async (files: File[], projectId: string, project: Project) => {
     const bucketName = "projects-images";
+    const uploadedPaths: string[] = [];
     const uploadedUrls: string[] = [];
-  
-    for (const file of Array.from(files)) {
-      const filePath = `${projectId}/${file.name}`;
-  
-      // Upload to Supabase
-      const { error } = await supabase.storage
-        .from(bucketName)
-        .upload(filePath, file, { upsert: true });
-  
-      if (error) {
-        console.error("Upload error:", error);
-        continue;
+
+    if (files.length === 0) return;
+
+    try {
+      setIsUploading(true);
+      setUploadError("");
+      for (const file of files) {
+        const safeName =
+          file.name.replace(/\s+/g, "_").replace(/[^\w.-]/g, "") ||
+          "project-media";
+        const filePath = `${projectId}/${uuid()}-${safeName}`;
+        const { error } = await supabase.storage
+          .from(bucketName)
+          .upload(filePath, file, { contentType: file.type });
+
+        if (error) {
+          throw new Error(`Could not upload ${file.name}: ${error.message}`);
+        }
+
+        uploadedPaths.push(filePath);
+        const { data } = supabase.storage.from(bucketName).getPublicUrl(filePath);
+        uploadedUrls.push(data.publicUrl);
       }
-  
-      // Get public URL
-      const { data } = supabase.storage.from(bucketName).getPublicUrl(filePath);
-      uploadedUrls.push(data.publicUrl);
+
+      const projectRef = doc(db, "projects", projectId);
+      const projectMedia = [...(project.projectMedia || []), ...uploadedUrls];
+      await updateDoc(projectRef, { projectMedia });
+      setProject((current) =>
+        current ? { ...current, projectMedia } : current,
+      );
+      setShowModal(false);
+      setActiveField(null);
+    } catch (error) {
+      console.error("Error uploading project media:", error);
+      setUploadError(
+        error instanceof Error
+          ? error.message
+          : "Could not upload project media. Please try again.",
+      );
+      if (uploadedPaths.length > 0) {
+        try {
+          const { error: cleanupError } = await supabase.storage
+            .from(bucketName)
+            .remove(uploadedPaths);
+          if (cleanupError) {
+            console.error("Could not clean up partially uploaded media:", cleanupError);
+          }
+        } catch (cleanupError) {
+          console.error("Could not clean up partially uploaded media:", cleanupError);
+        }
+      }
+    } finally {
+      setIsUploading(false);
     }
-  
-    // Update Firestore with new URLs
-    const projectRef = doc(db, "projects", projectId);
-    await updateDoc(projectRef, {
-      projectMedia: [...(project.projectMedia || []), ...uploadedUrls],
-    });
   };
     const handleClose = () => {
     setShowModal(false);
@@ -173,8 +205,11 @@ const [activeField, setActiveField] = useState<string | null>(null);
       defaultValue={project?.projectCategory}
       onKeyDown={(e) => handleKeyDown(e, "projectCategory")}
     >
+      <option value="ai-automation">AI Automation</option>
       <option value="web-development">Web</option>
       <option value="mobile-development">Mobile</option>
+      <option value="mechanical-design">Mechanical Design</option>
+      <option value="academic">Academic</option>
       <option value="design">Design</option>
       <option value="other">Other</option>
     </select>
@@ -215,17 +250,32 @@ const [activeField, setActiveField] = useState<string | null>(null);
  {/* Images */}
                     {activeField === "project-image" && (
                     <div className="form-floating mb-3">
+                      {uploadError && (
+                        <div className="alert alert-danger" role="alert">
+                          {uploadError}
+                        </div>
+                      )}
                       <input
                         type="file"
                         multiple
                         accept="image/*,video/*"
                         className="form-control rounded-3"
                         id="addImage"
-                        onChange={(e) => {if(e.target.files) {
-                          addNewImage(e.target.files, id!, project)
-                        }}}
+                        disabled={isUploading}
+                        onChange={(e) => {
+                          if (e.target.files && id) {
+                            void addNewImage(
+                              Array.from(e.target.files),
+                              id,
+                              project,
+                            );
+                            e.target.value = "";
+                          }
+                        }}
                       />
-                      <label htmlFor="editLanguages">Project Image</label>
+                      <label htmlFor="addImage">
+                        {isUploading ? "Uploading media..." : "Add project images or videos"}
+                      </label>
                     </div>
                     )}
 
@@ -394,17 +444,33 @@ const [activeField, setActiveField] = useState<string | null>(null);
                 style={{position: 'relative'}}>
                   <i className="bi bi-bookmark-x-fill text-danger"></i>
                 </button>
-                <img
-                  src={media}
-                  alt={project.projectName}
-                  style={{
-                    width: "auto",
-                    height: "250px",
-                    objectFit: "cover",
-                    borderRadius: "6px",
-                    marginBottom: "12px",
-                  }}
-                />
+                {/\.(mp4|webm|ogg)(\?.*)?$/i.test(media) ? (
+                  <video
+                    controls
+                    preload="metadata"
+                    style={{
+                      width: "auto",
+                      height: "250px",
+                      borderRadius: "6px",
+                      marginBottom: "12px",
+                    }}
+                  >
+                    <source src={media} />
+                    Your browser does not support this video.
+                  </video>
+                ) : (
+                  <img
+                    src={media}
+                    alt={project.projectName}
+                    style={{
+                      width: "auto",
+                      height: "250px",
+                      objectFit: "cover",
+                      borderRadius: "6px",
+                      marginBottom: "12px",
+                    }}
+                  />
+                )}
               </div>
             ))}
           </div>

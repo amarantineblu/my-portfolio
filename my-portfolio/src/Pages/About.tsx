@@ -49,7 +49,11 @@ const About = () => {
   <section className="about-section">
     <div className="container">
       <img className="about-img" src='https://res.cloudinary.com/xqjwb1sa/image/upload/f_auto,q_auto/1000870665_ontdx6' alt=""  />
-      <h3>Hello, I’m Marcus Lebanon Elioma, a developer and designer...</h3>
+      <h3>
+        Hello, I’m Marcus Lebanon Elioma—a developer and mechanical engineering
+        graduate turning complex ideas into useful, well-crafted digital
+        products.
+      </h3>
     </div>
   </section>
 
@@ -83,7 +87,7 @@ const About = () => {
             <h2> Certifications | Training | Personal Development | Professional Bodies </h2>
             <div className="row">
               <div className="col">
-                <img width="48" height="48" src="https://img.icons8.com/external-tal-revivo-regular-tal-revivo/48/external-star-circle-medal-for-the-marine-corps-officers-badges-regular-tal-revivo.png" alt="external-star-circle-medal-for-the-marine-corps-officers-badges-regular-tal-revivo"/>
+                <i className="bi bi-award" aria-hidden="true"></i>
               </div>
               <div className="col">
                 <h3 >National Youth Service Corps (NYSC) </h3>
@@ -101,7 +105,8 @@ const About = () => {
 
             <div className="row">
               <div className="col">
-                <img width="50" height="50" src="https://img.icons8.com/ios/50/solidworks.png" alt="solidworks"/>        </div>
+                <i className="bi bi-boxes" aria-hidden="true"></i>
+              </div>
               <div className="col">
                 <h3 > SolidWorks® </h3>
                 <p> 2022 - till date </p>
@@ -116,7 +121,7 @@ const About = () => {
 
             <div className="row">
               <div className="col">
-                <img width="50" height="50" src="https://img.icons8.com/ios/50/flutter.png" alt="flutter"/> 
+                <i className="bi bi-phone" aria-hidden="true"></i>
               </div>
               <div className="col">
                 <h3 > Mobile Development (Flutter-Dart) </h3>
@@ -133,7 +138,7 @@ const About = () => {
 
             <div className="row">
               <div className="col">
-                <img width="40" height="40" src="https://img.icons8.com/dotty/80/react.png" alt="react"/>
+                <i className="bi bi-code-slash" aria-hidden="true"></i>
               </div>
               <div className="col">
                 <h3 > React Development </h3>
@@ -150,7 +155,7 @@ const About = () => {
 
             <div className="row">
               <div className="col">
-                <img width="50" height="50" src="https://img.icons8.com/ios/50/laravel.png" alt="laravel"/>
+                <i className="bi bi-lightning-charge" aria-hidden="true"></i>
               </div>
               <div className="col">
                 <h3 > Livewire (Laravel Framework) </h3>
@@ -167,7 +172,7 @@ const About = () => {
 
             <div className="row">
               <div className="col">
-                <img width="50" height="50" src="https://img.icons8.com/ios/50/html-5--v2.png" alt="html-5--v2"/>
+                <i className="bi bi-filetype-html" aria-hidden="true"></i>
               </div>
               <div className="col">
                 <h3 > Front-End Web Development – Brainnest Consulting (Remote, Germany) </h3>

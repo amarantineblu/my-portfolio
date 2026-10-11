@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import Alert from "../components/Alert";
-import SkillButton from "../components/SkillBtn";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
@@ -9,7 +8,7 @@ const Home = () => {
   const [userData, setUserData] = useState<any>(null);
 
   const alertMessage = {
-    message: "Please Drag Icons a little and paste wherever on the screen",
+    message: "Drag a few skills into place.",
   };
 
   useEffect(() => {
@@ -31,39 +30,19 @@ const Home = () => {
 
   // Simulate data fetching
   useEffect(() => {
-    setTimeout(() => {
+    const timeout = window.setTimeout(() => {
       setUserData({
         headline:
-          "Laravel Livewire, Flutter/Dart, React, React Native, SolidWorks, MS Office tools.",
+          "Software Developer & Engineer",
         description:
-          "Experienced in building and debugging applications using strong analytical and problem solving abilities, with a passion for innovation in engineering and technology.",
+          "Marcus Lebanon Elioma is a software developer and mechanical engineering graduate specializing in web and mobile applications, workflow automation, and CAD design. Experienced with React, Laravel, Flutter, and SolidWorks, with a strong record of analytical problem-solving and delivering practical, user-focused solutions.",
         image:
           "https://res.cloudinary.com/xqjwb1sa/image/upload/v1783113128/IMG_7382_wykuka.jpg",
       });
       setLoading(false);
-    }, 2000); // simulate 2s API delay
-  }, []);
+    }, 450);
 
-  // Replicate index.html behavior: random placement and draggable skill buttons
-  useEffect(() => {
-    const spotlight = document.querySelector(".spotlight") as HTMLElement;
-    if (!spotlight) return;
-
-    const skillButtons = Array.from(
-      spotlight.querySelectorAll(".skill-btn"),
-    ) as HTMLElement[];
-
-    const rect = spotlight.getBoundingClientRect();
-    // Random placement
-   
-
-    return () => {
-      skillButtons.forEach((btn) => {
-        const fn = (btn as any).__onPointerDown;
-        if (fn) btn.removeEventListener("pointerdown", fn as any);
-        btn.ondragstart = null as any;
-      });
-    };
+    return () => window.clearTimeout(timeout);
   }, []);
 
   return (
@@ -72,7 +51,7 @@ const Home = () => {
         loading ? 
         (
         <div className="spotlight">
-        <div className="row" style={{ 'width': '100vw' }}>
+        <div className="row">
           <div className="col">
             <div className="home-text">
               <h2 className="text-secondary">

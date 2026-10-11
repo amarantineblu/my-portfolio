@@ -114,16 +114,27 @@ const Form: React.FC<FormProps> = ({
                     onChange={handleChange}
                   />
                 ) : field.type === "file" ? (
-                  <input
-                    type="file"
-                    id={field.name}
-                    accept="image/*,video/*"
-                    multiple
-                    name={field.name}
-                    className="form-control"
-                    required={field.required}
-                    onChange={handleFileChange}
-                  />
+                  <>
+                    <input
+                      type="file"
+                      id={field.name}
+                      accept="image/*,video/*"
+                      multiple
+                      name={field.name}
+                      className="form-control"
+                      required={field.required}
+                      onChange={handleFileChange}
+                    />
+                    {selectedFiles.length > 0 && (
+                      <ul className="mt-2 mb-0" aria-live="polite">
+                        {selectedFiles.map((file) => (
+                          <li key={`${file.name}-${file.lastModified}`}>
+                            {file.name}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </>
                 ) : (
                   <input
                     type={field.type}

@@ -16,6 +16,7 @@ type Project = {
 };
 
 const categoryLabels: Record<string, string> = {
+  "ai-automation": "AI Automation",
   "web-development": "Web Development",
   "mobile-development": "Mobile Development",
   "mechanical-design": "Mechanical Design",
@@ -27,7 +28,7 @@ const isVideoUrl = (url: string) => /\.(mp4|webm|ogg)$/i.test(url);
 const Projects = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("web-development");
+  const [activeTab, setActiveTab] = useState("ai-automation");
   const [currentPage, setCurrentPage] = useState(1);
   const projectsPerPage = 3;
   const navigate = useNavigate();
@@ -74,142 +75,13 @@ const Projects = () => {
 
   return (
     <>
-      {/* Inline CSS */}
-      <style>{`
-        .fade-in {
-          animation: fadeIn 0.8s ease-in-out;
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .project-card {
-          transition: all 0.3s ease;
-          border-radius: 12px;
-          backdrop-filter: blur(10px);
-          margin-bottom: 2rem;
-          padding: 1rem;
-        }
-        .project-card.glass-hover:hover {
-          background: rgba(255, 255, 255, 0.15);
-          box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-          transform: translateY(-5px);
-        }
-        .project-separator {
-          border: none;
-          border-top: 3px solid rgba(223, 9, 9, 0.9);
-          margin: 0;
-          width: 100%;
-        }
-        .tabs {
-          display: flex;
-          gap: 0.75rem;
-          flex-wrap: nowrap;
-          overflow-x: auto;
-          padding: 0.5rem 0.25rem;
-          min-height: 3.5rem;
-          align-items: center;
-          -webkit-overflow-scrolling: touch;
-        }
-        .tabs::-webkit-scrollbar {
-          display: none;
-        }
-        .tab-btn {
-          flex: 0 0 auto;
-          margin: 0;
-          padding: 0.65rem 0.95rem;
-          border: none;
-          cursor: pointer;
-          background: #eee;
-          border-radius: 6px;
-          white-space: nowrap;
-        }
-        .tab-btn.active {
-          background: #333;
-          color: #fff !important;
-        }
-        .card {
-          background: rgba(255,255,255,0.8);
-          padding: 1rem;
-          border-radius: 8px;
-        }
-        .project-card .col {
-          width: 100%;
-        }
-        .img {
-          width: 100%;
-          min-height: 320px;
-          overflow: hidden;
-          border-radius: 8px;
-        }
-        .img img,
-        .img video {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          display: block;
-          border-radius: 8px;
-        }
-        .img video {
-          max-width: 100%;
-        }
-        @media (max-width: 768px) {
-          .img {
-            min-height: 380px;
-            aspect-ratio: 16 / 9;
-          }
-          .img img,
-          .img video {
-            min-height: 380px;
-          }
-          .project-card {
-            padding: 0.8rem;
-          }
-          .project-card + .project-card {
-            border-top: 1px solid rgba(0, 0, 0, 0.76);
-            padding-top: 1.5rem;
-            margin-top: 1.5rem;
-          }
-        }
-        .project-pagination {
-          width: 100%;
-          display: flex;
-          justify-content: center;
-          margin-top: 1.5rem;
-        }
-        .project-pagination .btn-group {
-          display: inline-flex;
-          gap: 0.75rem;
-          flex-wrap: wrap;
-          justify-content: center;
-        }
-        .project-pagination button {
-          padding: 0.75rem 1rem;
-          background: #fff;
-          border: 1px solid #333;
-          border-radius: 8px;
-          color: #333;
-          cursor: pointer;
-          min-width: 64px;
-        }
-        .project-pagination button.active,
-        .project-pagination button:hover:not(:disabled) {
-          background: #333;
-          color: #fff;
-        }
-        .project-pagination button:disabled {
-          opacity: 0.45;
-          cursor: not-allowed;
-        }
-      `}</style>
-
       <section className="hero fade-in">
         <h1 className="big-intro">My Works</h1>
         <i className="bi bi-arrow-down-right-square text-black"></i>
       </section>
 
       <section className="spotlight fade-in">
-        <div className="tabs" style={{ overflowX: "scroll" }}>
+        <div className="tabs">
           {Object.keys(categoryLabels).map((cat) => (
             <button
               key={cat}
@@ -227,7 +99,9 @@ const Projects = () => {
 
         <div className="tab-content active" id={activeTab}>
           <h2>{categoryLabels[activeTab]} Projects</h2>
-          <p>Details about {categoryLabels[activeTab]} projects...</p>
+          <p>
+            Selected work in {categoryLabels[activeTab]?.toLowerCase()}.
+          </p>
 
           {loading ? (
             Array.from({ length: projectsPerPage }).map((_, idx) => (
@@ -250,12 +124,18 @@ const Projects = () => {
               </div>
             ))
           ) : (
-            paginatedProjects.map((project, idx) => (
+            paginatedProjects.length === 0 ? (
+              <div className="card">
+                <p>
+                  No {categoryLabels[activeTab]?.toLowerCase()} projects are
+                  featured yet. Check back soon.
+                </p>
+              </div>
+            ) : paginatedProjects.map((project, idx) => (
             <React.Fragment key={project.id}>
               <div
                 className="row project-card fade-in glass-hover"
                 onClick={() => navigate(`/project-detail/${project.id}`)}
-                style={{ cursor: "pointer" }}
               >
                 {idx % 2 === 0 ? (
                   <>

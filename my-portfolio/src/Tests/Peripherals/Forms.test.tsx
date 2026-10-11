@@ -34,6 +34,26 @@ describe("Life Cycle and details of project forms", () => {
 
     // Assert: `onSubmit` called once with the expected values
     expect(onSubmit).toHaveBeenCalledTimes(1);
-    expect(onSubmit).toHaveBeenCalledWith({ url: "https://example.com" });
+    expect(onSubmit).toHaveBeenCalledWith(
+      { url: "https://example.com" },
+      [],
+      [],
+    );
+  });
+
+  test("shows selected project media before upload", () => {
+    const mediaField = [
+      { name: "projectMedia", label: "Project Media", type: "file" },
+    ];
+    const file = new File(["preview"], "automation-demo.mp4", {
+      type: "video/mp4",
+    });
+
+    render(<Form fields={mediaField} onSubmit={onSubmit} />);
+    fireEvent.change(screen.getByLabelText(/project media/i), {
+      target: { files: [file] },
+    });
+
+    expect(screen.getByText("automation-demo.mp4")).toBeInTheDocument();
   });
 });

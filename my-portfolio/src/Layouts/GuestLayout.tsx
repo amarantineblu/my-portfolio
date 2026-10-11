@@ -2,11 +2,9 @@ import { useEffect, useState } from "react";
 import { Outlet, Link, useLocation, NavLink } from "react-router-dom";
 import SkillButtonsContainer from "../components/SkillButtonsContainer";
 import "./../assets/style.css";
-import { useNavigate } from "react-router-dom";
 import { logVisitor } from "./../utils/logVisitor";
 
 export default function GuestLayout() {
-  const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -41,8 +39,6 @@ export default function GuestLayout() {
           <button
             className="navbar-toggler"
             type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarSupportedContent"
             aria-controls="navbarSupportedContent"
             aria-expanded={menuOpen}
             aria-label="Toggle navigation"

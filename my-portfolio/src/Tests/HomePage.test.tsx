@@ -10,8 +10,8 @@ test('adds and removes body class', () => {
   expect(document.body.classList.contains('home')).toBe(false)
 });
 
-test("renders text on home screen", () => {
+test("renders the updated professional introduction", async () => {
   render(<Home />);
-  const textElement = screen.getByText(/Laravel Livewire, Flutter\/Dart, React, React Native, SolidWorks,MS Office tools\./i);
+  const textElement = await screen.findByText(/Marcus Lebanon Elioma/i);
   expect(textElement).toBeInTheDocument();
 });

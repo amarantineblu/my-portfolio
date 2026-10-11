@@ -73,6 +73,10 @@ const Contact = () => {
             <i className="bi bi-whatsapp" aria-hidden="true"></i>
             <span>+234 907 671 2438</span>
           </a>
+          <span className="linkedin-placeholder" aria-hidden="true">
+            <i className="bi bi-linkedin"></i>
+            <span>LinkedIn</span>
+          </span>
         </div>
       </section>
     </div>

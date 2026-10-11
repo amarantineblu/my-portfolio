@@ -20,6 +20,7 @@ export default function GuestLayout() {
     const path =
       location.pathname === "/" ? "home" : location.pathname.replace("/", "");
     document.body.classList.add(path);
+    document.body.classList.add("guest");
 
     // 🔑 close menu whenever route changes
     setMenuOpen(false);

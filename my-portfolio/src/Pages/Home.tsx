@@ -55,7 +55,7 @@ const Home = () => {
           <div className="col">
             <div className="home-text">
               <h2 className="text-secondary">
-                <Skeleton width={400} /> 
+                <Skeleton width="100%" />
               </h2>
               <p>
                 <Skeleton count={3} />

@@ -1172,17 +1172,16 @@ body.guest .fade-in {
   body.guest.home .spotlight .home-text::before {
     max-width: 100%;
     margin-bottom: 0.85rem;
-    font-size: clamp(0.48rem, 2vw, 0.62rem);
-    letter-spacing: 0.1em;
+    font-size: clamp(0.4rem, 1.8vw, 0.56rem);
+    letter-spacing: 0.08em;
     line-height: 1.5;
-    overflow-wrap: anywhere;
-    white-space: normal;
+    white-space: nowrap;
   }
 
   body.guest.home .spotlight .home-text h2 {
-    max-width: 12ch;
+    max-width: 14ch;
     margin-bottom: 0.9rem;
-    font-size: clamp(2.35rem, 8.4vw, 4rem);
+    font-size: clamp(2.1rem, 7.5vw, 3.1rem);
   }
 
   body.guest.home .spotlight .home-text p {
@@ -1287,8 +1286,8 @@ body.guest .fade-in {
 
 @media (max-width: 420px) {
   body.guest.home .spotlight .home-text h2 {
-    max-width: 12ch;
-    font-size: clamp(2.3rem, 11vw, 3rem);
+    max-width: 14ch;
+    font-size: clamp(1.85rem, 9.5vw, 2.4rem);
   }
 
   body.guest.home .spotlight .home-text p {

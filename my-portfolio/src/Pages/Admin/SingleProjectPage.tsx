@@ -168,20 +168,6 @@ const [activeField, setActiveField] = useState<string | null>(null);
 
       return (
       <>
-        <style>
-          {
-            ` .clickable {
-              cursor: pointer !important;
-            }
-
-            .clickable:hover {
-              background: yellow !important;
-            }
-
-            `
-          }
-        </style>
-
         {/* Modal */}
         {showModal && (
         <>
@@ -361,7 +347,7 @@ const [activeField, setActiveField] = useState<string | null>(null);
       )}
 
       {/* Card */}
-      <div className="card"
+      <div className="card admin-project-detail"
         style={{
           maxWidth: "600px",
           margin: "20px auto",
@@ -371,7 +357,7 @@ const [activeField, setActiveField] = useState<string | null>(null);
           boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
         }}
       >
-        <div className="card-header" style={{ display: "flex" }}>
+        <div className="card-header admin-project-detail-header" style={{ display: "flex" }}>
           <h2>{project.projectName}</h2>
           <button
             onClick={() => project.id && toggleShowOnFrontend(project.id, !project.showOnFrontend)}

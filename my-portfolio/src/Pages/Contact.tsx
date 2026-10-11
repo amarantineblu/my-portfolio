@@ -73,10 +73,17 @@ const Contact = () => {
             <i className="bi bi-whatsapp" aria-hidden="true"></i>
             <span>+234 907 671 2438</span>
           </a>
-          <span className="linkedin-placeholder" aria-hidden="true">
-            <i className="bi bi-linkedin"></i>
-            <span>LinkedIn</span>
-          </span>
+          <a
+            href="https://www.linkedin.com/in/lebanon-marcus-884b6524/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn profile for Marcus Lebanon Elioma"
+          >
+            <span className="linkedin-placeholder" aria-hidden="true">
+              <i className="bi bi-linkedin"></i>
+              <span>LinkedIn</span>
+            </span>
+          </a>
         </div>
       </section>
     </div>

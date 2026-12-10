@@ -1179,6 +1179,11 @@ body.guest .fade-in {
     padding: 0;
   }
 
+  body.guest.home .spotlight .row {
+    gap: 1rem;
+    padding: 5.75rem 0 1.5rem;
+  }
+
   body.guest.home .spotlight .home-text {
     width: 100%;
   }
@@ -1201,9 +1206,9 @@ body.guest .fade-in {
   }
 
   body.guest.home .hero-img {
-    width: clamp(190px, 60vw, 290px);
-    height: clamp(220px, 70vw, 330px);
-    margin-top: 0.2rem;
+    width: clamp(155px, 48vw, 220px);
+    height: clamp(175px, 55vw, 245px);
+    margin-top: 0;
   }
 
   body.guest.home .home-actions {

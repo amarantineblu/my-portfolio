@@ -85,6 +85,7 @@ const Experiences = () => {
           <div className="row">
             <div className="col">
               <img
+                className="experience-logo"
                 width="50"
                 height="50"
                 src="https://img.icons8.com/ios/50/information--v1.png"

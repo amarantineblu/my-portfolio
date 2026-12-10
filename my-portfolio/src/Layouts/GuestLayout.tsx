@@ -6,6 +6,9 @@ import { logVisitor } from "./../utils/logVisitor";
 export default function GuestLayout() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(
+    () => localStorage.getItem("portfolio-theme") === "dark",
+  );
 
   useEffect(() => {
     logVisitor(undefined, location.pathname);
@@ -20,10 +23,15 @@ export default function GuestLayout() {
       location.pathname === "/" ? "home" : location.pathname.replace("/", "");
     document.body.classList.add(path);
     document.body.classList.add("guest");
-
-    // 🔑 close menu whenever route changes
-    setMenuOpen(false);
   }, [location]);
+
+  useEffect(() => {
+    document.body.classList.toggle("dark-mode", darkMode);
+  }, [location, darkMode]);
+
+  useEffect(() => {
+    localStorage.setItem("portfolio-theme", darkMode ? "dark" : "light");
+  }, [darkMode]);
 
   return (
     <>
@@ -51,22 +59,38 @@ export default function GuestLayout() {
           >
             <ul className="navbar-nav me-auto mb-2 mb-lg-0">
               <li className="nav-item">
-                <NavLink className="nav-link" to="/about">
+                <NavLink
+                  className="nav-link"
+                  to="/about"
+                  onClick={() => setMenuOpen(false)}
+                >
                   About
                 </NavLink>
               </li>
               <li className="nav-item">
-                <NavLink className="nav-link" to="/experiences">
+                <NavLink
+                  className="nav-link"
+                  to="/experiences"
+                  onClick={() => setMenuOpen(false)}
+                >
                   Portfolio
                 </NavLink>
               </li>
               <li className="nav-item">
-                <NavLink className="nav-link" to="/projects">
+                <NavLink
+                  className="nav-link"
+                  to="/projects"
+                  onClick={() => setMenuOpen(false)}
+                >
                   Projects
                 </NavLink>
               </li>
               <li className="nav-item">
-                <NavLink className="nav-link" to="/contact">
+                <NavLink
+                  className="nav-link"
+                  to="/contact"
+                  onClick={() => setMenuOpen(false)}
+                >
                   Contact
                 </NavLink>
               </li>
@@ -77,8 +101,14 @@ export default function GuestLayout() {
           <button className="btn btn-sm me-2 ">
             <i className="bi bi-person-lock "></i>
           </button>
-          <button className="btn btn-sm me-2">
-            <i className="bi bi-brightness-high"></i>
+          <button
+            className="btn btn-sm me-2"
+            type="button"
+            aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+            aria-pressed={darkMode}
+            onClick={() => setDarkMode((isDarkMode) => !isDarkMode)}
+          >
+            <i className={`bi ${darkMode ? "bi-sun" : "bi-moon"}`} aria-hidden="true"></i>
           </button>
         </div>
       </nav>

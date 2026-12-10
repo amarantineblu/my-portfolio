@@ -23,11 +23,24 @@ body.guest {
   --page-accent: #64795b;
   --page-accent-soft: #e8ede3;
   --page-content-width: 1180px;
+  color-scheme: light;
   min-height: 100vh;
   overflow-x: hidden;
   background: #f5f1e7;
   color: var(--page-paper);
   font-family: "Poppins", sans-serif;
+}
+
+body.guest.dark-mode {
+  --page-ink: #e8e9e2;
+  --page-panel: #252a24;
+  --page-paper: #eceee7;
+  --page-muted: #b4b8ad;
+  --page-line: rgba(236, 238, 231, 0.16);
+  --page-accent: #b2c99e;
+  --page-accent-soft: #394535;
+  color-scheme: dark;
+  background: #171a17;
 }
 
 body.guest #root {
@@ -303,6 +316,11 @@ body.guest .experience-detail img {
   object-fit: contain;
   filter: grayscale(1);
   opacity: 0.75;
+}
+
+body.guest .experience-detail .experience-logo {
+  filter: none;
+  opacity: 1;
 }
 
 body.guest .experience-detail ul,
@@ -1327,6 +1345,29 @@ body.guest .fade-in {
     font-size: 0.82rem;
     line-height: 1.6;
   }
+}
+
+body.guest.dark-mode .navbar .navbar-brand,
+body.guest.dark-mode .navbar .navbar-nav,
+body.guest.dark-mode .navbar .btn-group,
+body.guest.dark-mode .navbar .navbar-toggler {
+  background: rgba(37, 42, 36, 0.94);
+}
+
+body.guest.dark-mode .spotlight .card,
+body.guest.dark-mode .card,
+body.guest.dark-mode .summary-card,
+body.guest.dark-mode .contact-links,
+body.guest.dark-mode .project-card {
+  background: rgba(37, 42, 36, 0.88);
+}
+
+body.guest.dark-mode .project-card:hover {
+  background: var(--page-panel);
+}
+
+body.guest.dark-mode .navbar .navbar-nav {
+  background: rgba(37, 42, 36, 0.98);
 }
 
 body.dash {

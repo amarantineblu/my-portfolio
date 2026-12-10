@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Outlet, Link, useLocation, NavLink } from "react-router-dom";
-import SkillButtonsContainer from "../components/SkillButtonsContainer";
 import "./../assets/style.css";
 import { logVisitor } from "./../utils/logVisitor";
 
@@ -26,12 +25,8 @@ export default function GuestLayout() {
     setMenuOpen(false);
   }, [location]);
 
-  const isHome = location.pathname === "/";
-
   return (
     <>
-      {isHome && <SkillButtonsContainer />}
-
       <nav className="navbar navbar-expand-lg">
         <div className="container-fluid">
           <Link className="navbar-brand" to="/">

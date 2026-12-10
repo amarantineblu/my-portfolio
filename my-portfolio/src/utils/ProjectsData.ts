@@ -18,6 +18,7 @@ export type Project = {
   projectLink?: string;
   projectMedia?: string[];
   projectHighlights?: string[];
+  showOnFrontend?: boolean;
 };
 
 export async function getProjectsData() {
@@ -47,7 +48,7 @@ export async function getProjectById(id: string): Promise<Project | null> {
   }
 }
 
-export async function getProjectsToFrontend() {
+export async function getProjectsToFrontend(): Promise<Project[]> {
   try {
     const q = query(
       collection(db, "projects"),
@@ -57,7 +58,7 @@ export async function getProjectsToFrontend() {
     const projects = snapshot.docs.map((document) => ({
       id: document.id,
       ...document.data(),
-    }));
+    })) as Project[];
 
     return projects;
   } catch (error) {

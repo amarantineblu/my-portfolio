@@ -1,113 +1,134 @@
 import { useEffect, useState } from "react";
-import Alert from "../components/Alert";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import { Link } from "react-router-dom";
+import { getProjectsToFrontend, type Project } from "../utils/ProjectsData";
+
+const isVideoUrl = (url: string) => /\.(mp4|webm|ogg)$/i.test(url);
 
 const Home = () => {
-  const [loading, setLoading] = useState(true);
-  const [userData, setUserData] = useState<any>(null);
-
-  const alertMessage = {
-    message: "Drag a few skills into place.",
-  };
+  const [featuredProjects, setFeaturedProjects] = useState<Project[] | null>(
+    null,
+  );
 
   useEffect(() => {
-    if (document?.body) {
-      document.body.classList.add("home");
-    }
-
-    const isHomePage = location.pathname === "/";
-    if (isHomePage) {
-      document.title = "Personal Portfolio Website - Marcus Lebanon Elioma";
-    }
-
-    return () => {
-      if (document?.body) {
-        document.body.classList.remove("home");
-      }
-    };
+    document.title = "Personal Portfolio Website - Marcus Lebanon Elioma";
   }, []);
 
-  // Simulate data fetching
   useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      setUserData({
-        headline:
-          "Software Developer & Engineer",
-        description:
-          "Marcus Lebanon Elioma is a software developer and mechanical engineering graduate specializing in web and mobile applications, workflow automation, and CAD design. Experienced with React, Laravel, Flutter, and SolidWorks, with a strong record of analytical problem-solving and delivering practical, user-focused solutions.",
-        image:
-          "https://res.cloudinary.com/xqjwb1sa/image/upload/v1783113128/IMG_7382_wykuka.jpg",
-      });
-      setLoading(false);
-    }, 450);
+    let active = true;
 
-    return () => window.clearTimeout(timeout);
+    getProjectsToFrontend()
+      .then((projects) => {
+        if (active) {
+          setFeaturedProjects(projects.slice(0, 3));
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to load homepage projects:", error);
+        if (active) {
+          setFeaturedProjects([]);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
     <>
-      {
-        loading ? 
-        (
-        <div className="spotlight">
+      <section className="spotlight home-hero">
         <div className="row">
           <div className="col">
             <div className="home-text">
-              <h2 className="text-secondary">
-                <Skeleton width="100%" />
-              </h2>
-              <p>
-                <Skeleton count={3} />
+              <p className="home-eyebrow">Software · Engineering · Design</p>
+              <h1>Software Developer &amp; Engineer</h1>
+              <p className="home-intro">
+                I build useful web and mobile products, automate workflows, and
+                bring engineering ideas to life through thoughtful design.
               </p>
+              <div className="home-actions">
+                <Link className="home-primary-action" to="/projects">
+                  View my work
+                  <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </Link>
+                <Link className="home-secondary-action" to="/contact">
+                  Get in touch
+                </Link>
+              </div>
             </div>
           </div>
           <div className="col">
-            <div className="">
-              <Skeleton height={400} width={250} />
+            <div className="hero-img">
+              <img
+                className="home-img"
+                src="https://res.cloudinary.com/xqjwb1sa/image/upload/v1783113128/IMG_7382_wykuka.jpg"
+                alt="Marcus Lebanon Elioma"
+              />
             </div>
           </div>
         </div>
-        </div>
+      </section>
 
-        )
-        :
-      (
-        <>
-        <Alert message={alertMessage.message} />
-        <div className="spotlight">
-          <div className="row">
-            <div className="col">
-              <div className="home-text">
-                <h2 className="text-secondary">
-                  {userData.headline}
-                </h2>
-                <p>
-                  {
-                    userData.description
-                  }
-                </p>
-              </div>
+      {featuredProjects && featuredProjects.length > 0 && (
+        <section className="home-featured-projects">
+          <div className="home-section-heading">
+            <div>
+              <p className="home-eyebrow">A few things I’ve made</p>
+              <h2>Featured projects</h2>
             </div>
-            <div className="col">
-              <div className="hero-img">
-                  <img
-                    className="home-img"
-                    src={userData.image}
-                    alt="Profile"
-                  />
-                
-              </div>
-            </div>
+            <Link to="/projects" className="home-all-projects">
+              All projects
+              <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </Link>
           </div>
-        </div>
-        </>
-      )
-      
-    }
+
+          <div className="featured-project-grid">
+            {featuredProjects.map((project) => {
+              const media = project.projectMedia?.[0];
+              const category =
+                project.projectCategory
+                  ?.replace(/-/g, " ")
+                  .replace(/\b\w/g, (letter) => letter.toUpperCase()) ??
+                "Selected work";
+
+              return (
+                <Link
+                  className="featured-project-card"
+                  key={project.id}
+                  to={`/project-detail/${project.id}`}
+                >
+                  <div className="featured-project-media">
+                    {media ? (
+                      isVideoUrl(media) ? (
+                        <video muted playsInline preload="metadata">
+                          <source src={media} />
+                        </video>
+                      ) : (
+                        <img
+                          src={media}
+                          alt={project.projectName ?? "Featured project"}
+                          loading="eager"
+                          decoding="async"
+                        />
+                      )
+                    ) : (
+                      <span>Project preview</span>
+                    )}
+                  </div>
+                  <div className="featured-project-info">
+                    <span>{category}</span>
+                    <h3>{project.projectName ?? "Untitled project"}</h3>
+                    {project.projectDescription && (
+                      <p>{project.projectDescription}</p>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </>
-    
-
   );
 };
 

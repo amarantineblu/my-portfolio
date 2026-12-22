@@ -1,27 +1,18 @@
 import { Outlet } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import AdminNavBar from "../components/Admin/AdminNavBar";
 import AdminSideBar from "../components/Admin/AdminSideBar";
 import { useNavigate } from "react-router-dom";
 
 import supabase from "./../supabase";
 import { getAuth } from "firebase/auth";
-import { auth } from "./../firebase";
-
-import { Helmet } from "react-helmet-async";
 export default function AdminLayout() {
   const navigate = useNavigate();
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   useEffect(() => {
-    const mainEl = document.querySelector("main");
-    if (mainEl) {
-      mainEl.classList.add("flex-grow-1");
-      mainEl.id = "content";
-    }
-
     document.body.className = "dash";
-
-  });
+  }, []);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -37,11 +28,17 @@ export default function AdminLayout() {
   }, [navigate]);
   return (
     <>
-      <AdminNavBar />
+      <AdminNavBar
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={() => setSidebarOpen((open) => !open)}
+      />
 
       <div className="d-flex">
-        <AdminSideBar collapsed={false} />
-        <main className="flex-grow-1" id="content">
+        <AdminSideBar isOpen={sidebarOpen} />
+        <main
+          className={`flex-grow-1 admin-content${sidebarOpen ? "" : " sidebar-is-closed"}`}
+          id="content"
+        >
           <Outlet />
         </main>
       </div>

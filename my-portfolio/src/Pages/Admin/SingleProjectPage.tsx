@@ -27,6 +27,7 @@ const { id } = useParams();
 const [showModal, setShowModal] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [projectLinkDraft, setProjectLinkDraft] = useState("");
 
 const [activeField, setActiveField] = useState<string | null>(null);
   const [project, setProject] = useState<Project | null>(null);
@@ -36,7 +37,7 @@ const [activeField, setActiveField] = useState<string | null>(null);
     const bucketName = "projects-images";
     const parts = publicUrl.split(`${bucketName}/`);
     const filePath = parts[1]; // e.g. "6NTLzFxO6kVqX6I1XVMf/image1.png"
-    const { data, error } = await supabase.storage
+    const { error } = await supabase.storage
     .from(bucketName) // bucket name
     .remove([filePath]);
     if (error) {
@@ -118,8 +119,26 @@ const [activeField, setActiveField] = useState<string | null>(null);
     };
 
     const handleClick = (field: string) => {
+    if (field === "projectLink") {
+      setProjectLinkDraft(project?.projectLink || "");
+    }
     setActiveField(field);
     setShowModal(true);
+    };
+
+    const saveField = async (field: string, value: string) => {
+      if (!id) return;
+
+      try {
+        await updateDoc(doc(db, "projects", id), { [field]: value });
+        setProject((previous) =>
+          previous ? { ...previous, [field]: value } : previous,
+        );
+        setShowModal(false);
+        setActiveField(null);
+      } catch (error) {
+        console.error(`Error updating ${field}:`, error);
+      }
     };
 
     const handleKeyDown = async (
@@ -136,21 +155,7 @@ const [activeField, setActiveField] = useState<string | null>(null);
       const value = (
         e.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
       ).value;
-      const projectRef = doc(db, "projects", id);
-
-      try {
-      await updateDoc(projectRef, { [field]: value });
-      console.log(`${field} updated successfully!`);
-
-      // update local state so UI reflects change immediately
-      setProject((prev) =>
-      prev ? { ...prev, [field]: value } : prev
-      );
-
-      setShowModal(false);
-      } catch (err) {
-      console.error("Error updating project:", err);
-      }
+      await saveField(field, value);
       }
       };
 
@@ -176,13 +181,23 @@ const [activeField, setActiveField] = useState<string | null>(null);
               <div className="modal-content rounded-4 shadow">
                 <div className="modal-header p-5 pb-4 border-bottom-0">
                   <h1 className="fw-bold mb-0 fs-2">
-                    Edit {activeField?.toUpperCase()}
+                    Edit{" "}
+                    {activeField === "projectLink"
+                      ? "Project URL"
+                      : activeField?.toUpperCase()}
                   </h1>
                   <button type="button" className="btn-close" aria-label="Close" onClick={handleClose}></button>
                 </div>
 
                 <div className="modal-body p-5 pt-0">
-                  <form>
+                  <form
+                    onSubmit={(event) => {
+                      if (activeField === "projectLink") {
+                        event.preventDefault();
+                        void saveField("projectLink", projectLinkDraft);
+                      }
+                    }}
+                  >
                   {/* Category */}
 {activeField === "projectCategory" && (
   <div className="form-floating mb-3">
@@ -277,6 +292,30 @@ const [activeField, setActiveField] = useState<string | null>(null);
                       </div>
                     )}
 
+                    {activeField === "projectLink" && (
+                      <div className="mb-3">
+                        <div className="form-floating">
+                          <input
+                            type="url"
+                            className="form-control rounded-3"
+                            id="editProjectLink"
+                            placeholder="https://example.com"
+                            value={projectLinkDraft}
+                            onChange={(event) =>
+                              setProjectLinkDraft(event.target.value)
+                            }
+                          />
+                          <label htmlFor="editProjectLink">Project URL</label>
+                        </div>
+                        <button
+                          type="submit"
+                          className="btn btn-success mt-3"
+                        >
+                          Save URL
+                        </button>
+                      </div>
+                    )}
+
                     {/* Highlights */}
                     {activeField === "highlights" && (
                       <div className="mb-3">
@@ -347,16 +386,9 @@ const [activeField, setActiveField] = useState<string | null>(null);
       )}
 
       {/* Card */}
-      <div className="card admin-project-detail"
-        style={{
-          maxWidth: "600px",
-          margin: "20px auto",
-          border: "1px solid #ddd",
-          borderRadius: "8px",
-          padding: "16px",
-          boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-        }}
-      >
+      <div className="container admin-single-project">
+        <h1 className="mb-4">Project Details</h1>
+      <div className="card admin-project-detail">
         <div className="card-header admin-project-detail-header" style={{ display: "flex" }}>
           <h2>{project.projectName}</h2>
           <button
@@ -466,6 +498,29 @@ const [activeField, setActiveField] = useState<string | null>(null);
             <strong>Languages:</strong> {project.projectLanguages}
           </p>
 
+          <div className="admin-project-url">
+            <strong>Project URL:</strong>
+            {project.projectLink ? (
+              <a
+                href={project.projectLink}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {project.projectLink}
+              </a>
+            ) : (
+              <span>No URL added</span>
+            )}
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-success"
+              aria-label="Edit project URL"
+              onClick={() => handleClick("projectLink")}
+            >
+              <i className="bi bi-pencil"></i>
+            </button>
+          </div>
+
           {/* Description */}
           <p
             className="clickable"
@@ -491,6 +546,7 @@ const [activeField, setActiveField] = useState<string | null>(null);
             </div>
           )}
         </div>
+      </div>
       </div>
     </>
   );

@@ -28,6 +28,7 @@ const [showModal, setShowModal] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const [projectLinkDraft, setProjectLinkDraft] = useState("");
+  const [highlightSaveError, setHighlightSaveError] = useState("");
 
 const [activeField, setActiveField] = useState<string | null>(null);
   const [project, setProject] = useState<Project | null>(null);
@@ -122,6 +123,9 @@ const [activeField, setActiveField] = useState<string | null>(null);
     if (field === "projectLink") {
       setProjectLinkDraft(project?.projectLink || "");
     }
+    if (field === "highlights") {
+      setHighlightSaveError("");
+    }
     setActiveField(field);
     setShowModal(true);
     };
@@ -138,6 +142,25 @@ const [activeField, setActiveField] = useState<string | null>(null);
         setActiveField(null);
       } catch (error) {
         console.error(`Error updating ${field}:`, error);
+      }
+    };
+
+    const saveHighlights = async (highlights: string[]) => {
+      if (!id) return false;
+
+      try {
+        setHighlightSaveError("");
+        await updateDoc(doc(db, "projects", id), {
+          projectHighlights: highlights,
+        });
+        setProject((previous) =>
+          previous ? { ...previous, projectHighlights: highlights } : previous,
+        );
+        return true;
+      } catch (error) {
+        console.error("Error updating project highlights:", error);
+        setHighlightSaveError("Could not save project highlights. Please try again.");
+        return false;
       }
     };
 
@@ -320,59 +343,74 @@ const [activeField, setActiveField] = useState<string | null>(null);
                     {activeField === "highlights" && (
                       <div className="mb-3">
                         <label className="form-label">Highlights</label>
-                        <button type="button"
-  className="btn btn-sm btn-outline-success"
-  onClick={async () => {
-    if (!id) return;
-
-    // Take the current highlights (or an empty array if none exist)
-    const newHighlights = [...(project?.projectHighlights || []), ""];
-
-    // Update Firestore with the new array
-    const projectRef = doc(db, "projects", id!);
-    await updateDoc(projectRef, {
-      projectHighlights: newHighlights,
-    });
-
-    // Update local state so React re-renders immediately
-    setProject((prev) =>
-      prev ? { ...prev, projectHighlights: newHighlights } : prev
-    );
-  }}
->
-  <i className="bi bi-plus-circle-fill"></i>
-</button>
-
+                        {highlightSaveError && (
+                          <div className="alert alert-danger" role="alert">
+                            {highlightSaveError}
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-success mb-3"
+                          aria-label="Add highlight"
+                          onClick={async (event) => {
+                            const inputs = Array.from(
+                              event.currentTarget.form?.querySelectorAll<HTMLInputElement>(
+                                ".admin-project-highlight-input",
+                              ) ?? [],
+                            );
+                            const highlights = [
+                              ...inputs.map((input) => input.value),
+                              "",
+                            ];
+                            await saveHighlights(highlights);
+                          }}
+                        >
+                          <i className="bi bi-plus-circle-fill" aria-hidden="true"></i>
+                        </button>
 
                         {project?.projectHighlights?.map((highlight, index) => (
-                          <input
-                            key={index}
-                            type="text"
-                            className="form-control mb-2"
-                            defaultValue={highlight}
-                            onKeyDown={async (e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault();
-                                const inputs =
-                                  document.querySelectorAll<HTMLInputElement>(
-                                    ".form-control.mb-2"
+                          <div
+                            key={`${index}-${highlight}`}
+                            className="d-flex align-items-center gap-2 mb-2"
+                          >
+                            <input
+                              type="text"
+                              className="form-control admin-project-highlight-input"
+                              defaultValue={highlight}
+                              onKeyDown={async (event) => {
+                                if (event.key === "Enter") {
+                                  event.preventDefault();
+                                  const inputs = Array.from(
+                                    event.currentTarget.form?.querySelectorAll<HTMLInputElement>(
+                                      ".admin-project-highlight-input",
+                                    ) ?? [],
                                   );
-                                const newHighlights = Array.from(inputs).map(
-                                  (input) => input.value
+                                  const saved = await saveHighlights(
+                                    inputs.map((input) => input.value),
+                                  );
+                                  if (saved) setShowModal(false);
+                                }
+                              }}
+                            />
+                            <button
+                              type="button"
+                              className="btn btn-outline-danger"
+                              aria-label={`Delete highlight ${index + 1}`}
+                              onClick={async (event) => {
+                                const inputs = Array.from(
+                                  event.currentTarget.form?.querySelectorAll<HTMLInputElement>(
+                                    ".admin-project-highlight-input",
+                                  ) ?? [],
                                 );
-                                const projectRef = doc(db, "projects", id!);
-                                await updateDoc(projectRef, {
-                                  projectHighlights: newHighlights,
-                                });
-                                setProject((prev) =>
-                                  prev
-                                    ? { ...prev, projectHighlights: newHighlights }
-                                    : prev
-                                );
-                                setShowModal(false);
-                              }
-                            }}
-                          />
+                                const highlights = inputs
+                                  .filter((_, inputIndex) => inputIndex !== index)
+                                  .map((input) => input.value);
+                                await saveHighlights(highlights);
+                              }}
+                            >
+                              <i className="bi bi-trash3" aria-hidden="true"></i>
+                            </button>
+                          </div>
                         ))}
                       </div>
                     )}

@@ -468,6 +468,29 @@ li .nav-link.active {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
 }
 
+.credential-row {
+  padding: 1.25rem 0;
+}
+
+.credential-icon i {
+  display: inline-block;
+  font-size: 3.5rem;
+  color: var(--dusk-1) !important;
+}
+
+.credential-details p {
+  margin-bottom: 0.35rem;
+}
+
+.credential-link {
+  display: inline-block;
+  margin-top: 0.25rem;
+  color: var(--dusk-1) !important;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
 
 
 

@@ -85,7 +85,30 @@ const About = () => {
 
           <div className="experience-detail">
             <h2> Certifications | Training | Personal Development | Professional Bodies </h2>
-            <div className="row">
+            <div className="row credential-row">
+              <div className="col credential-icon">
+                <i className="bi bi-award-fill text-black" aria-hidden="true"></i>
+              </div>
+              <div className="col">
+                <h3>Introduction to AI and LLMs</h3>
+                <p>27 November 2026</p>
+              </div>
+              <div className="col credential-details">
+                <p><strong>Issuer:</strong> Cyberiad Labs</p>
+                <p><strong>Credential ID:</strong> CYB-QKF7AVYAT974</p>
+                <p><strong>Course:</strong> 4 weeks · 16 sessions · 4 weekly quizzes passed</p>
+                <a
+                  className="credential-link"
+                  href="https://cyberiadlabs.com/certificates/CYB-QKF7AVYAT974"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Verify credential <i className="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                </a>
+              </div>
+            </div>
+
+            <div className="row credential-row">
               <div className="col">
                 <i className="bi bi-award" aria-hidden="true"></i>
               </div>
@@ -103,7 +126,7 @@ const About = () => {
               </div>
             </div>
 
-            <div className="row">
+            <div className="row credential-row">
               <div className="col">
                 <i className="bi bi-boxes" aria-hidden="true"></i>
               </div>
@@ -119,7 +142,7 @@ const About = () => {
               </div>
             </div>
 
-            <div className="row">
+            <div className="row credential-row">
               <div className="col">
                 <i className="bi bi-phone" aria-hidden="true"></i>
               </div>
@@ -136,7 +159,7 @@ const About = () => {
               </div>
             </div>
 
-            <div className="row">
+            <div className="row credential-row">
               <div className="col">
                 <i className="bi bi-code-slash" aria-hidden="true"></i>
               </div>
@@ -153,7 +176,7 @@ const About = () => {
               </div>
             </div>
 
-            <div className="row">
+            <div className="row credential-row">
               <div className="col">
                 <i className="bi bi-lightning-charge" aria-hidden="true"></i>
               </div>
@@ -170,7 +193,7 @@ const About = () => {
               </div>
             </div>
 
-            <div className="row">
+            <div className="row credential-row">
               <div className="col">
                 <i className="bi bi-filetype-html" aria-hidden="true"></i>
               </div>
